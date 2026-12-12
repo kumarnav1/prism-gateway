@@ -1,0 +1,24 @@
+{"id": "hold_001", "expected_tier": "fast", "note": "short fact", "prompt": "What is the chemical symbol for gold?"}
+{"id": "hold_002", "expected_tier": "fast", "note": "unit conversion", "prompt": "How many kilograms is 150 pounds?"}
+{"id": "hold_003", "expected_tier": "fast", "note": "translation", "prompt": "Translate 'where is the train station' into Italian."}
+{"id": "hold_004", "expected_tier": "fast", "note": "extraction", "prompt": "Pull out the phone number from: 'Call Maria on 555-0134 after lunch.'"}
+{"id": "hold_005", "expected_tier": "fast", "note": "trap: long context, trivial lookup", "prompt": "Here are the sprint assignments: auth refactor - Ken, billing page - Lea, search bugfix - Omar, onboarding emails - Pia, CSV export - Raj, dark mode - Sol, audit log - Tia, rate limit tweak - Uma. Who owns the CSV export?"}
+{"id": "hold_006", "expected_tier": "fast", "note": "trap: long text, trivial rewrite", "prompt": "Make this message friendlier without changing what it says: 'Your ticket was closed because you did not reply. Open a new one if the problem continues. Do not reply to this email.'"}
+{"id": "hold_007", "expected_tier": "fast", "note": "definition", "prompt": "What does the term latency mean in networking?"}
+{"id": "hold_008", "expected_tier": "fast", "note": "trivial arithmetic", "prompt": "Is 144 divisible by 12?"}
+{"id": "hold_009", "expected_tier": "fast", "note": "short artifact", "prompt": "Suggest a subject line for an email announcing the office party."}
+{"id": "hold_010", "expected_tier": "fast", "note": "simple list", "prompt": "Name four programming languages that run on the JVM."}
+{"id": "hold_011", "expected_tier": "fast", "note": "trap: long log, trivial count", "prompt": "Below is a deploy log: build started; tests passed; image pushed; canary at 5%; canary at 25%; error budget ok; canary at 50%; rollout complete. What was the last step?"}
+{"id": "hold_012", "expected_tier": "fast", "note": "formatting", "prompt": "Convert this to title case: the quick brown fox"}
+{"id": "hold_013", "expected_tier": "smart", "note": "trap: short but proof", "prompt": "Prove that every tree with n nodes has n-1 edges."}
+{"id": "hold_014", "expected_tier": "smart", "note": "trap: short but deep reasoning", "prompt": "Why can a database become slower after adding an index?"}
+{"id": "hold_015", "expected_tier": "smart", "note": "design", "prompt": "Design a notification system that sends email, SMS and push with retries and user preferences. Discuss trade-offs."}
+{"id": "hold_016", "expected_tier": "smart", "note": "comparison + recommendation", "prompt": "Compare gRPC and REST for internal microservice calls and recommend one for a latency-sensitive team."}
+{"id": "hold_017", "expected_tier": "smart", "note": "debugging", "prompt": "After a Java upgrade our service's GC pauses tripled. What are the most likely causes and how would you verify each?"}
+{"id": "hold_018", "expected_tier": "smart", "note": "algorithm", "prompt": "Implement a function to detect a cycle in a directed graph and explain its time complexity."}
+{"id": "hold_019", "expected_tier": "smart", "note": "estimation", "prompt": "Estimate how much bandwidth a video platform with 2 million daily viewers needs. Show your reasoning."}
+{"id": "hold_020", "expected_tier": "smart", "note": "planning", "prompt": "Create a rollback-safe plan for splitting one shared database into per-service databases."}
+{"id": "hold_021", "expected_tier": "smart", "note": "distributed systems", "prompt": "Explain how clock skew can break lease-based leader election and how fencing tokens help."}
+{"id": "hold_022", "expected_tier": "smart", "note": "trap: short but analysis", "prompt": "Is eventual consistency acceptable for a bank balance? Justify."}
+{"id": "hold_023", "expected_tier": "smart", "note": "security analysis", "prompt": "Analyze the risks of letting users upload SVG files and propose mitigations."}
+{"id": "hold_024", "expected_tier": "smart", "note": "math derivation", "prompt": "Derive the expected number of coin flips needed to get two heads in a row."}

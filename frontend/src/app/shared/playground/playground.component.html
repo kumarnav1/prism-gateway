@@ -1,0 +1,164 @@
+<div class="pg">
+  <!-- ---------------- request ---------------- -->
+  <section class="card req">
+    <div class="row wrap controls">
+      <mat-form-field appearance="outline" class="model" subscriptSizing="dynamic">
+        <mat-label>Model</mat-label>
+        <input matInput class="mono" [ngModel]="model()" (ngModelChange)="model.set($event)" [matAutocomplete]="modelAuto" placeholder="fast / smart / auto / raw model" />
+        <mat-autocomplete #modelAuto="matAutocomplete">
+          @for (m of models; track m) { <mat-option [value]="m"><span class="mono">{{ m }}</span></mat-option> }
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="sample" subscriptSizing="dynamic">
+        <mat-label>Sample prompt</mat-label>
+        <mat-select [ngModel]="sampleId()" (ngModelChange)="applySample($event)" panelClass="sample-panel">
+          @for (g of sampleGroups; track g.label) {
+            <mat-optgroup [label]="g.label">
+              @for (s of g.items; track s.id) {
+                <mat-option [value]="s.id">
+                  <span class="mono sid">{{ s.id }}</span> <span class="muted">{{ s.note }}</span>
+                </mat-option>
+              }
+            </mat-optgroup>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-slide-toggle [checked]="stream()" (change)="stream.set($event.checked)">Stream</mat-slide-toggle>
+      <button mat-button type="button" (click)="showSystem.set(!showSystem())">
+        <mat-icon>{{ showSystem() ? 'remove' : 'add' }}</mat-icon> System prompt
+      </button>
+    </div>
+
+    @if (selectedSample(); as s) {
+      <div class="sample-note small muted"><mat-icon>info</mat-icon> {{ s.note }}</div>
+    }
+
+    @if (showSystem()) {
+      <mat-form-field appearance="outline" class="full" subscriptSizing="dynamic">
+        <mat-label>System prompt (optional)</mat-label>
+        <textarea matInput rows="2" [ngModel]="systemPrompt()" (ngModelChange)="systemPrompt.set($event)"></textarea>
+      </mat-form-field>
+    }
+
+    @if (priorTurns().length) {
+      <div class="prior">
+        <div class="row small muted">
+          <mat-icon>forum</mat-icon> {{ priorTurns().length }} earlier turn(s) will be sent before your prompt
+          <span class="grow"></span>
+          <button mat-button (click)="clearPriorTurns()">Clear</button>
+        </div>
+        @for (m of priorTurns(); track $index) {
+          <div class="turn"><span class="chip outline">{{ m.role }}</span> {{ m.content }}</div>
+        }
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="full prompt" subscriptSizing="dynamic">
+      <mat-label>User prompt</mat-label>
+      <textarea matInput rows="5" [ngModel]="prompt()" (ngModelChange)="prompt.set($event)" (keydown)="onKeydown($event)"
+        placeholder="Ask anything…  (Ctrl/⌘ + Enter to send)"></textarea>
+    </mat-form-field>
+
+    <div class="row actions">
+      <span class="small muted">Key: <span class="mono">{{ apiKey() ? apiKey().slice(0, 14) + '…' : 'none' }}</span></span>
+      <span class="grow"></span>
+      @if (running()) {
+        <button mat-stroked-button (click)="stop()"><mat-icon>stop</mat-icon> Stop</button>
+      }
+      <button mat-flat-button class="btn-prism" (click)="send()" [disabled]="running()">
+        <mat-icon>send</mat-icon> {{ running() ? 'Sending…' : 'Send' }}
+      </button>
+    </div>
+  </section>
+
+  <!-- ---------------- response ---------------- -->
+  <section class="card resp">
+    <div class="row wrap resp-head">
+      <h2>Response</h2>
+      <span class="grow"></span>
+      @if (status() !== null) { <span class="chip mono {{ statusClass() }}">HTTP {{ status() }}</span> }
+      @if (latencyMs() !== null) { <span class="chip outline mono" matTooltip="Client-measured total latency">{{ latencyMs() }} ms</span> }
+      @if (wasStream() && ttftMs() !== null) { <span class="chip outline mono" matTooltip="Time to first token">TTFT {{ ttftMs() }} ms</span> }
+      @if (running()) { <span class="chip violet"><span class="dot pulse blue"></span> {{ wasStream() ? 'streaming' : 'waiting' }}</span> }
+    </div>
+
+    @if (hasResponse()) {
+      <div class="headers">
+        @for (h of headerChips; track h.name) {
+          @if (headerValue(h.name); as v) {
+            <span class="hchip {{ headerTone(h.name, v) }}" [matTooltip]="h.name">
+              <span class="hk">{{ h.label }}</span><span class="hv mono">{{ formatHeader(h.name, v) }}</span>
+            </span>
+          }
+        }
+        @if (status() !== null && !headerValue('x-prism-request-id')) {
+          <span class="small muted">No x-prism-* headers readable (cross-origin? the backend must send Access-Control-Expose-Headers).</span>
+        }
+        @if (wasStream() && status() !== null && status()! < 300 && !headerValue('x-prism-cost-usd')) {
+          <span class="small muted">x-prism-cost-usd is not sent on streaming responses; see the request log.</span>
+        }
+      </div>
+    }
+
+    @if (error(); as err) {
+      <div class="error-banner">
+        <mat-icon>error</mat-icon>
+        <div>
+          <div class="etype mono">{{ err.type }}{{ err.code && err.code !== err.type ? ' · ' + err.code : '' }}</div>
+          <div>{{ err.message }}</div>
+        </div>
+      </div>
+    }
+
+    @if (output() || running()) {
+      <div class="output" [class.streaming]="running()">{{ output() }}@if (running()) {<span class="cursor"></span>}</div>
+    } @else if (!hasResponse()) {
+      <div class="empty">
+        <mat-icon>bolt</mat-icon>
+        <h3>Send a request</h3>
+        <p>Pick a sample or type a prompt. Streaming responses appear token by token.</p>
+      </div>
+    }
+
+    @if (usage(); as u) {
+      <div class="usage row wrap small">
+        <span class="muted">usage</span>
+        <span class="mono">prompt {{ u.prompt_tokens | int }}</span>
+        <span class="mono">completion {{ u.completion_tokens | int }}</span>
+        <span class="mono">total {{ u.total_tokens | int }}</span>
+        @if (u.total_tokens === 0 && headerValue('x-prism-cache') === 'hit') { <span class="chip blue">cache hit · nothing billed</span> }
+      </div>
+    }
+  </section>
+
+  <!-- ---------------- history ---------------- -->
+  <section class="card flush hist">
+    <div class="card-head"><h2>History</h2><span class="muted small">last 10 sends</span></div>
+    @if (history().length) {
+      <div class="table-wrap">
+        <table class="p-table">
+          <thead><tr><th>Time</th><th>Prompt</th><th>Model</th><th>Status</th><th>Cache</th><th>Provider</th><th class="right">Cost</th><th class="right">Latency</th></tr></thead>
+          <tbody>
+            @for (h of history(); track h.at) {
+              <tr class="clickable" (click)="reuse(h)" matTooltip="Click to reuse this prompt">
+                <td class="nowrap">{{ h.at | localTime: false }}</td>
+                <td class="ptext">{{ h.prompt }}</td>
+                <td class="mono">{{ h.model }}{{ h.stream ? ' · stream' : '' }}</td>
+                <td><span class="chip mono {{ historyTone(h) }}">{{ h.status ?? 'ERR' }}</span>
+                  @if (h.error) { <span class="small muted mono"> {{ h.error }}</span> }</td>
+                <td>@if (h.cache) { <span class="chip" [class.blue]="h.cache === 'hit'">{{ h.cache }}</span> } @else { <span class="muted">—</span> }</td>
+                <td class="mono">{{ h.provider ?? '—' }}</td>
+                <td class="right mono">{{ h.cost ?? '—' }}</td>
+                <td class="right mono">{{ h.latency_ms ?? '—' }} ms</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty small-empty"><p>Your recent sends will be listed here.</p></div>
+    }
+  </section>
+</div>

@@ -1,0 +1,74 @@
+<div class="bg">
+  <div class="glow"></div>
+  <button mat-icon-button class="theme" (click)="theme.toggle()" [matTooltip]="theme.mode() === 'dark' ? 'Light mode' : 'Dark mode'">
+    <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+
+  <div class="panel">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8b5cf6" /><stop offset="0.5" stop-color="#6366f1" /><stop offset="1" stop-color="#3b82f6" />
+          </linearGradient>
+        </defs>
+        <path d="M16 3 L29 27 H3 Z" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linejoin="round" />
+        <path d="M16 3 L19 27" stroke="url(#lg)" stroke-width="1.6" opacity="0.7" />
+      </svg>
+      <h1><span class="gradient-text">Prism</span></h1>
+      <p>One gateway for every model — routing, failover, semantic cache and budgets.</p>
+    </div>
+
+    @if (notice()) {
+      <div class="notice"><mat-icon>info</mat-icon><span>{{ notice() }}</span></div>
+    }
+
+    <div class="card login-card">
+      <mat-tab-group [selectedIndex]="tab()" (selectedIndexChange)="tab.set($event); error.set(null)" mat-stretch-tabs animationDuration="150ms">
+        <mat-tab>
+          <ng-template mat-tab-label><mat-icon class="tab-icon">group</mat-icon> Team</ng-template>
+          <form class="form" (ngSubmit)="submitTeam()">
+            <p class="hint">Sign in with your team's virtual key. It's the same key your application uses to call the API.</p>
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Virtual key</mat-label>
+              <input matInput class="mono" name="teamKey" autocomplete="off" spellcheck="false" placeholder="prism-sk-…"
+                [ngModel]="teamKey()" (ngModelChange)="teamKey.set($event)" required />
+              <mat-icon matPrefix>key</mat-icon>
+            </mat-form-field>
+            <div class="demo">
+              <span class="small muted">Demo keys:</span>
+              @for (k of demoKeys; track k.key) {
+                <button type="button" class="chip outline demo-chip" (click)="useDemoKey(k.key)" [matTooltip]="k.key">{{ k.team }}</button>
+              }
+            </div>
+            @if (error()) { <div class="error-banner"><mat-icon>error</mat-icon><span>{{ error() }}</span></div> }
+            <button mat-flat-button class="btn-prism submit" type="submit" [disabled]="busy() || !teamKey().trim()">
+              @if (busy()) { <mat-spinner diameter="18" /> } @else { Continue }
+            </button>
+          </form>
+        </mat-tab>
+
+        <mat-tab>
+          <ng-template mat-tab-label><mat-icon class="tab-icon">shield_person</mat-icon> Admin</ng-template>
+          <form class="form" (ngSubmit)="submitAdmin()">
+            <p class="hint">Platform admins sign in with the gateway's admin token.</p>
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Admin token</mat-label>
+              <input matInput class="mono" name="adminToken" autocomplete="off" spellcheck="false"
+                [type]="showToken() ? 'text' : 'password'" [ngModel]="adminToken()" (ngModelChange)="adminToken.set($event)" required />
+              <mat-icon matPrefix>lock</mat-icon>
+              <button mat-icon-button matSuffix type="button" (click)="showToken.set(!showToken())" [attr.aria-label]="showToken() ? 'Hide token' : 'Show token'">
+                <mat-icon>{{ showToken() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </mat-form-field>
+            @if (error()) { <div class="error-banner"><mat-icon>error</mat-icon><span>{{ error() }}</span></div> }
+            <button mat-flat-button class="btn-prism submit" type="submit" [disabled]="busy() || !adminToken().trim()">
+              @if (busy()) { <mat-spinner diameter="18" /> } @else { Sign in as admin }
+            </button>
+          </form>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+    <p class="foot small muted">Credentials are kept in this browser tab only (sessionStorage) and cleared on logout.</p>
+  </div>
+</div>

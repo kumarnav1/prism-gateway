@@ -1,0 +1,15 @@
+# Netlify site config. In the Netlify UI set "Base directory" to `frontend`
+# (or keep this file at frontend/ and point the site at it), and define the
+# PRISM_API_URL environment variable (e.g. https://prism-gateway.onrender.com).
+[build]
+  base = "frontend"
+  command = "npm ci && npm run build:prod"
+  publish = "dist/frontend/browser"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

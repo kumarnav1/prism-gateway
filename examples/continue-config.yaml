@@ -1,0 +1,26 @@
+# Continue (VS Code / JetBrains) using Prism as its model provider.
+# Copy into ~/.continue/config.yaml (or merge the `models` entries) and replace the apiKey with YOUR team's
+# virtual key (Admin console -> Keys). Never commit a real key.
+name: Prism
+version: 0.0.1
+schema: v1
+models:
+  - name: Prism · auto (gateway picks gpt-4.1-nano or gpt-4.1)
+    provider: openai
+    model: real-auto
+    apiBase: http://localhost:8080/v1        # or your deployed gateway URL + /v1
+    apiKey: prism-sk-REPLACE-WITH-YOUR-TEAM-KEY
+    roles: [chat, edit, apply]
+  - name: Prism · fast (gpt-4.1-nano)
+    provider: openai
+    model: real-fast
+    apiBase: http://localhost:8080/v1
+    apiKey: prism-sk-REPLACE-WITH-YOUR-TEAM-KEY
+    roles: [chat, edit, apply]
+  - name: Prism · smart (gpt-4.1)
+    provider: openai
+    model: real-smart
+    apiBase: http://localhost:8080/v1
+    apiKey: prism-sk-REPLACE-WITH-YOUR-TEAM-KEY
+    roles: [chat, edit, apply]
+# Not supported: the "autocomplete" role (it needs the legacy /v1/completions FIM endpoint; Prism serves chat).

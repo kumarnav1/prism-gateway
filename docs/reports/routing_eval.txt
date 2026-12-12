@@ -1,0 +1,23 @@
+id         expected actual   ok  baseline score
+route_001  fast     fast     ✓   fast     0.027
+route_002  fast     fast     ✓   fast     0.092
+route_003  fast     fast     ✓   fast     0.132
+route_004  fast     fast     ✓   fast     0.232
+route_005  fast     fast     ✓   fast     0.092
+route_006  fast     fast     ✓   smart    0.132
+route_007  fast     fast     ✓   smart    0.361
+route_008  fast     fast     ✓   fast     0.092
+route_009  fast     fast     ✓   fast     0.204
+route_010  fast     fast     ✓   smart    0.177
+route_011  smart    smart    ✓   fast     0.909
+route_012  smart    smart    ✓   fast     0.749
+route_013  smart    smart    ✓   fast     0.990
+route_014  smart    smart    ✓   fast     0.998
+route_015  smart    smart    ✓   fast     0.921
+route_016  smart    smart    ✓   smart    0.909
+route_017  smart    smart    ✓   smart    0.965
+route_018  smart    smart    ✓   smart    0.943
+route_019  smart    smart    ✓   smart    0.955
+route_020  smart    smart    ✓   fast     0.819
+
+Router accuracy: 20/20 = 100.0%   Length-only baseline: 11/20 = 55.0%

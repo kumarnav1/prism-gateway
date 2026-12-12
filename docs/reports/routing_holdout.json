@@ -1,0 +1,249 @@
+{
+  "total" : 24,
+  "correct" : 24,
+  "accuracy" : 1.0,
+  "baseline_correct" : 10,
+  "baseline_accuracy" : 0.417,
+  "baseline_method" : "length-only: smart if prompt > 20 words",
+  "cases" : [ {
+    "id" : "hold_001",
+    "prompt" : "What is the chemical symbol for gold?",
+    "note" : "short fact",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.134,
+    "reason" : "fast: signals [simple_lookup(-1.5)] (signal score -1.5), kNN 0/5 smart, score 0.13"
+  }, {
+    "id" : "hold_002",
+    "prompt" : "How many kilograms is 150 pounds?",
+    "note" : "unit conversion",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.325,
+    "reason" : "fast: signals [none] (signal score +0.0), kNN 0/5 smart, score 0.33"
+  }, {
+    "id" : "hold_003",
+    "prompt" : "Translate 'where is the train station' into Italian.",
+    "note" : "translation",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.162,
+    "reason" : "fast: signals [simple_transform(-2.0)] (signal score -2.0), kNN 1/5 smart, score 0.16"
+  }, {
+    "id" : "hold_004",
+    "prompt" : "Pull out the phone number from: 'Call Maria on 555-0134 after lunch.'",
+    "note" : "extraction",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.395,
+    "reason" : "fast: signals [none] (signal score +0.0), kNN 1/5 smart, score 0.40"
+  }, {
+    "id" : "hold_005",
+    "prompt" : "Here are the sprint assignments: auth refactor - Ken, billing page - Lea, search bugfix - Omar, onboarding emails - Pia, CSV export - Raj, dark mode - Sol, audit log - Tia, rate limit tweak - Uma. Who owns the CSV export?",
+    "note" : "trap: long context, trivial lookup",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "smart",
+    "score" : 0.398,
+    "reason" : "fast: signals [context_lookup(-1.0)] (signal score -1.0), kNN 3/5 smart, score 0.40"
+  }, {
+    "id" : "hold_006",
+    "prompt" : "Make this message friendlier without changing what it says: 'Your ticket was closed because you did not reply. Open a new one if the problem continues. Do not reply to this email.'",
+    "note" : "trap: long text, trivial rewrite",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "smart",
+    "score" : 0.395,
+    "reason" : "fast: signals [none] (signal score +0.0), kNN 1/5 smart, score 0.40"
+  }, {
+    "id" : "hold_007",
+    "prompt" : "What does the term latency mean in networking?",
+    "note" : "definition",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.372,
+    "reason" : "fast: signals [definition(-2.0)] (signal score -2.0), kNN 4/5 smart, score 0.37"
+  }, {
+    "id" : "hold_008",
+    "prompt" : "Is 144 divisible by 12?",
+    "note" : "trivial arithmetic",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.274,
+    "reason" : "fast: signals [arithmetic(-1.5)] (signal score -1.5), kNN 2/5 smart, score 0.27"
+  }, {
+    "id" : "hold_009",
+    "prompt" : "Suggest a subject line for an email announcing the office party.",
+    "note" : "short artifact",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.188,
+    "reason" : "fast: signals [short_artifact(-1.0)] (signal score -1.0), kNN 0/5 smart, score 0.19"
+  }, {
+    "id" : "hold_010",
+    "prompt" : "Name four programming languages that run on the JVM.",
+    "note" : "simple list",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.325,
+    "reason" : "fast: signals [none] (signal score +0.0), kNN 0/5 smart, score 0.33"
+  }, {
+    "id" : "hold_011",
+    "prompt" : "Below is a deploy log: build started; tests passed; image pushed; canary at 5%; canary at 25%; error budget ok; canary at 50%; rollout complete. What was the last step?",
+    "note" : "trap: long log, trivial count",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "smart",
+    "score" : 0.272,
+    "reason" : "fast: signals [simple_lookup(-1.5), context_lookup(-1.0)] (signal score -2.5), kNN 3/5 smart, score 0.27"
+  }, {
+    "id" : "hold_012",
+    "prompt" : "Convert this to title case: the quick brown fox",
+    "note" : "formatting",
+    "expected" : "fast",
+    "actual" : "fast",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.092,
+    "reason" : "fast: signals [simple_transform(-2.0)] (signal score -2.0), kNN 0/5 smart, score 0.09"
+  }, {
+    "id" : "hold_013",
+    "prompt" : "Prove that every tree with n nodes has n-1 edges.",
+    "note" : "trap: short but proof",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.889,
+    "reason" : "smart: signals [proof_request(+3.0)] (signal score +3.0), kNN 4/5 smart, score 0.89"
+  }, {
+    "id" : "hold_014",
+    "prompt" : "Why can a database become slower after adding an index?",
+    "note" : "trap: short but deep reasoning",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.866,
+    "reason" : "smart: signals [causal_why(+1.5)] (signal score +1.5), kNN 5/5 smart, score 0.87"
+  }, {
+    "id" : "hold_015",
+    "prompt" : "Design a notification system that sends email, SMS and push with retries and user preferences. Discuss trade-offs.",
+    "note" : "design",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.913,
+    "reason" : "smart: signals [design_task(+2.5), tradeoff_analysis(+1.5)] (signal score +4.0), kNN 4/5 smart, score 0.91"
+  }, {
+    "id" : "hold_016",
+    "prompt" : "Compare gRPC and REST for internal microservice calls and recommend one for a latency-sensitive team.",
+    "note" : "comparison + recommendation",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.933,
+    "reason" : "smart: signals [comparison(+1.2), recommendation(+1.2)] (signal score +2.4), kNN 5/5 smart, score 0.93"
+  }, {
+    "id" : "hold_017",
+    "prompt" : "After a Java upgrade our service's GC pauses tripled. What are the most likely causes and how would you verify each?",
+    "note" : "debugging",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "smart",
+    "score" : 0.761,
+    "reason" : "smart: signals [diagnosis(+1.5), multi_part(+0.6), simple_lookup(-1.5)] (signal score +0.6), kNN 5/5 smart, score 0.76"
+  }, {
+    "id" : "hold_018",
+    "prompt" : "Implement a function to detect a cycle in a directed graph and explain its time complexity.",
+    "note" : "algorithm",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.979,
+    "reason" : "smart: signals [algorithmic(+2.0), code_generation(+1.0), explanation(+0.8)] (signal score +3.8), kNN 5/5 smart, score 0.98"
+  }, {
+    "id" : "hold_019",
+    "prompt" : "Estimate how much bandwidth a video platform with 2 million daily viewers needs. Show your reasoning.",
+    "note" : "estimation",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.959,
+    "reason" : "smart: signals [estimation(+1.5), explicit_reasoning(+1.5)] (signal score +3.0), kNN 5/5 smart, score 0.96"
+  }, {
+    "id" : "hold_020",
+    "prompt" : "Create a rollback-safe plan for splitting one shared database into per-service databases.",
+    "note" : "planning",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.908,
+    "reason" : "smart: signals [planning(+2.0)] (signal score +2.0), kNN 5/5 smart, score 0.91"
+  }, {
+    "id" : "hold_021",
+    "prompt" : "Explain how clock skew can break lease-based leader election and how fencing tokens help.",
+    "note" : "distributed systems",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.786,
+    "reason" : "smart: signals [explanation(+0.8), multi_part(+0.6)] (signal score +1.4), kNN 4/5 smart, score 0.79"
+  }, {
+    "id" : "hold_022",
+    "prompt" : "Is eventual consistency acceptable for a bank balance? Justify.",
+    "note" : "trap: short but analysis",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.927,
+    "reason" : "smart: signals [explicit_reasoning(+1.5), domain_depth(+0.8)] (signal score +2.3), kNN 5/5 smart, score 0.93"
+  }, {
+    "id" : "hold_023",
+    "prompt" : "Analyze the risks of letting users upload SVG files and propose mitigations.",
+    "note" : "security analysis",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.535,
+    "reason" : "smart: signals [none] (signal score +0.0), kNN 3/5 smart, score 0.54"
+  }, {
+    "id" : "hold_024",
+    "prompt" : "Derive the expected number of coin flips needed to get two heads in a row.",
+    "note" : "math derivation",
+    "expected" : "smart",
+    "actual" : "smart",
+    "correct" : true,
+    "baseline" : "fast",
+    "score" : 0.819,
+    "reason" : "smart: signals [proof_request(+3.0)] (signal score +3.0), kNN 3/5 smart, score 0.82"
+  } ]
+}

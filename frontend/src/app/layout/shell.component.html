@@ -1,0 +1,73 @@
+<mat-sidenav-container class="container" autosize>
+  <mat-sidenav
+    class="nav"
+    [class.collapsed]="collapsed() && !isMobile()"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="isMobile() ? mobileOpen() : true"
+    (closedStart)="mobileOpen.set(false)">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8b5cf6" /><stop offset="0.5" stop-color="#6366f1" /><stop offset="1" stop-color="#3b82f6" />
+          </linearGradient>
+        </defs>
+        <path d="M16 3 L29 27 H3 Z" fill="none" stroke="url(#pg)" stroke-width="2.6" stroke-linejoin="round" />
+        <path d="M16 3 L19 27" stroke="url(#pg)" stroke-width="1.6" opacity="0.7" />
+      </svg>
+      @if (!collapsed() || isMobile()) {
+        <div class="brand-text"><span class="gradient-text name">Prism</span><span class="sub">LLM Gateway</span></div>
+      }
+    </div>
+
+    <nav>
+      @for (item of nav(); track item.path) {
+        <a class="nav-item" [routerLink]="item.path" routerLinkActive="active" (click)="onNavClick()"
+           [matTooltip]="collapsed() && !isMobile() ? item.label : ''" matTooltipPosition="right">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          @if (!collapsed() || isMobile()) { <span>{{ item.label }}</span> }
+        </a>
+      }
+    </nav>
+
+    <div class="nav-foot">
+      <a class="nav-item" (click)="logout()" [matTooltip]="collapsed() && !isMobile() ? 'Log out' : ''" matTooltipPosition="right">
+        <mat-icon>logout</mat-icon>
+        @if (!collapsed() || isMobile()) { <span>Log out</span> }
+      </a>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <header class="topbar">
+      <button mat-icon-button (click)="toggleNav()" aria-label="Toggle navigation"><mat-icon>menu</mat-icon></button>
+      <span class="title">{{ pageTitle() }}</span>
+      <span class="grow"></span>
+
+      <span class="pill" [matTooltip]="healthLabel() + (health.lastChecked() ? ' · checked ' + (health.lastChecked() | ago) : '')">
+        <span class="dot" [class.green]="health.status() === 'up'" [class.red]="health.status() === 'down'" [class.pulse]="health.status() === 'unknown'"></span>
+        <span class="hide-sm">{{ health.status() === 'up' ? 'Healthy' : health.status() === 'down' ? 'Offline' : '…' }}</span>
+      </span>
+
+      <button class="pill btn" (click)="refresh.toggle()"
+        [matTooltip]="refresh.enabled() ? 'Auto-refresh on — click to pause' : 'Auto-refresh paused — click to resume'">
+        <span class="dot" [class.blue]="refresh.enabled() && refresh.active()" [class.pulse]="refresh.enabled() && refresh.active()"></span>
+        <span class="hide-sm">
+          @if (refresh.enabled()) { Live{{ refresh.active() && refresh.intervalMs() ? ' · ' + refresh.intervalMs()! / 1000 + 's' : '' }} } @else { Paused }
+        </span>
+      </button>
+
+      <span class="role" [class.admin]="auth.role() === 'admin'">
+        <mat-icon>{{ auth.role() === 'admin' ? 'shield_person' : 'group' }}</mat-icon>
+        @if (auth.role() === 'admin') { Admin } @else { Team · <span class="mono">{{ auth.team() }}</span> }
+      </span>
+
+      <button mat-icon-button (click)="theme.toggle()" [matTooltip]="theme.mode() === 'dark' ? 'Light mode' : 'Dark mode'">
+        <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+      <button mat-icon-button (click)="logout()" matTooltip="Log out"><mat-icon>logout</mat-icon></button>
+    </header>
+
+    <main><router-outlet /></main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

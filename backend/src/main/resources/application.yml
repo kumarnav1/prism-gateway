@@ -1,0 +1,62 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  compression:
+    enabled: false            # never compress SSE (would buffer the stream)
+  tomcat:
+    connection-timeout: 20s
+
+spring:
+  application:
+    name: prism-gateway
+  threads:
+    virtual:
+      enabled: true           # Tomcat request threads + async (streaming) run on virtual threads
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/prism}
+    username: ${DATABASE_USER:prism}
+    password: ${DATABASE_PASSWORD:prism}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      minimum-idle: 0         # no idle connections -> Neon can scale to zero
+      connection-timeout: 30000   # under heavy load wait for a connection instead of failing fast
+      idle-timeout: 60000
+      max-lifetime: 300000
+  flyway:
+    enabled: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  mvc:
+    async:
+      request-timeout: 180s   # long streams
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    root: INFO
+    com.prism: INFO
+
+prism:
+  admin-token: ${ADMIN_TOKEN:prism-admin-dev-token}
+  cors-origins: ${CORS_ORIGINS:http://localhost:4200}
+  data-dir: ${PRISM_DATA_DIR:../data}
+  embedder: ${PRISM_EMBEDDER:onnx-minilm}       # onnx-minilm | bow
+  key-cache-seconds: 30
+  log-prompt-preview: ${PRISM_LOG_PROMPT_PREVIEW:true}
+  cache:
+    max-entries-per-key: 1000
+    cleanup-interval-ms: 600000
+  router:
+    judge-enabled: ${PRISM_ROUTER_JUDGE:false}
+    judge-model: ${PRISM_ROUTER_JUDGE_MODEL:openai/gpt-4.1-nano}
+    judge-base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
+    judge-api-key: ${OPENROUTER_API_KEY:}
+    judge-timeout-ms: ${PRISM_ROUTER_JUDGE_TIMEOUT_MS:4000}
+    judge-daily-cap: ${PRISM_ROUTER_JUDGE_DAILY_CAP:500}
+  features:
+    escalation: ${PRISM_ESCALATION:true}          # retry refused/garbage cheap-tier answers on the stronger tier

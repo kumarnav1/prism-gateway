@@ -1,0 +1,23 @@
+Bursting 30 requests at concurrency 10 ...
+
+Burst finished in 0.3s
+  accepted (200):      10
+  rate limited (429):  20
+  latency avg/p95 ms:  162 / 240
+
+Client-side accounting totals - compare with your usage API for this key:
+  accepted requests:   10
+  prompt tokens:       120
+  completion tokens:   259
+  sum of cost headers: 0.000173 USD (10 of 10 had a numeric header)
+
+Over-admission check OK: 10 accepted <= limit 10.
+exit=0
+
+Usage API for the same key and window (GET /admin/usage?key=prism-sk-free-7g8h9i&from=2026-12-12T19:18:58.000Z):
+  accepted requests:   10
+  prompt tokens:       120
+  completion tokens:   259
+  cost_usd:            0.0001734000 USD
+  rejected (429):      20
+  errors:              0

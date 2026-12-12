@@ -1,0 +1,64 @@
+{"tier": "fast", "prompt": "What year did the Berlin Wall fall?"}
+{"tier": "fast", "prompt": "How many centimeters are in an inch?"}
+{"tier": "fast", "prompt": "Give me a synonym for happy."}
+{"tier": "fast", "prompt": "What is the boiling point of water in Kelvin?"}
+{"tier": "fast", "prompt": "Spell 'necessary' correctly."}
+{"tier": "fast", "prompt": "Turn this sentence into passive voice: The cat chased the mouse."}
+{"tier": "fast", "prompt": "List the days of the week in French."}
+{"tier": "fast", "prompt": "What is the plural of cactus?"}
+{"tier": "fast", "prompt": "Format this date as ISO 8601: March 5th 2024."}
+{"tier": "fast", "prompt": "From the following list, which fruit is yellow: apple, banana, grape?"}
+{"tier": "fast", "prompt": "What port does HTTPS use by default?"}
+{"tier": "fast", "prompt": "Summarize in one sentence: the meeting moved from Tuesday to Thursday at 4pm."}
+{"tier": "fast", "prompt": "Write a short thank-you note to a colleague for covering my shift."}
+{"tier": "fast", "prompt": "Which planet is closest to the sun?"}
+{"tier": "fast", "prompt": "What is 15 percent of 200?"}
+{"tier": "fast", "prompt": "Sort these numbers ascending: 9, 2, 7, 4."}
+{"tier": "fast", "prompt": "Give me a catchy name for a coffee shop."}
+{"tier": "fast", "prompt": "What is the abbreviation for kilobyte?"}
+{"tier": "fast", "prompt": "Here is a shopping list: eggs, milk, bread, butter, jam, rice, beans, apples. How many items mention dairy?"}
+{"tier": "fast", "prompt": "In this CSV header 'id,name,email,created_at', which column holds the email?"}
+{"tier": "fast", "prompt": "Make this sentence sound more formal: hey, can u send the file asap?"}
+{"tier": "fast", "prompt": "What does the acronym API stand for?"}
+{"tier": "fast", "prompt": "Translate 'thank you very much' into German."}
+{"tier": "fast", "prompt": "Who wrote Romeo and Juliet?"}
+{"tier": "fast", "prompt": "Count the vowels in the word 'education'."}
+{"tier": "fast", "prompt": "Change this text to uppercase: release notes"}
+{"tier": "fast", "prompt": "What is the default branch name in new Git repositories?"}
+{"tier": "fast", "prompt": "Pick the odd one out: dog, cat, carrot, horse."}
+{"tier": "fast", "prompt": "Provide a two-word title for a blog post about budgeting."}
+{"tier": "fast", "prompt": "The invoice total is $120 and tax is 10 percent. What is the tax amount?"}
+{"tier": "fast", "prompt": "What HTTP method is typically used to delete a resource?"}
+{"tier": "fast", "prompt": "Name three primary colors."}
+{"tier": "smart", "prompt": "Analyze the time and space complexity of merge sort and explain why it is stable."}
+{"tier": "smart", "prompt": "How would you shard a write-heavy social media timeline across regions while keeping reads fast? Discuss the trade-offs."}
+{"tier": "smart", "prompt": "Explain how a B-tree index speeds up range queries and when it can make writes slower."}
+{"tier": "smart", "prompt": "Our Kafka consumers fall behind every evening at peak. Walk through how you would diagnose the root cause."}
+{"tier": "smart", "prompt": "Show that there are infinitely many prime numbers."}
+{"tier": "smart", "prompt": "Design an API rate limiter that works across many servers and survives node failures."}
+{"tier": "smart", "prompt": "What are the security implications of storing JWTs in localStorage versus httpOnly cookies? Recommend an approach."}
+{"tier": "smart", "prompt": "Implement an LRU cache with O(1) get and put and explain the data structures involved."}
+{"tier": "smart", "prompt": "Reason step by step: if a train leaves at 3pm going 60 mph and another at 4pm going 80 mph, when does the second catch up?"}
+{"tier": "smart", "prompt": "Plan a phased rollout of a breaking database schema change across 40 microservices with a safe rollback path."}
+{"tier": "smart", "prompt": "Why does TCP slow start hurt short-lived HTTP connections, and how do modern protocols mitigate it?"}
+{"tier": "smart", "prompt": "Evaluate whether a startup should adopt Kubernetes or stay on a PaaS, considering cost, team size and reliability."}
+{"tier": "smart", "prompt": "Derive the formula for the sum of the first n squares."}
+{"tier": "smart", "prompt": "Explain the difference between serializable and snapshot isolation with a concrete write-skew example."}
+{"tier": "smart", "prompt": "A memory leak appears only in production after two days of uptime. How would you track it down?"}
+{"tier": "smart", "prompt": "Architect a real-time fraud detection pipeline for card payments with sub-second decisions."}
+{"tier": "smart", "prompt": "Compare optimistic and pessimistic locking for an inventory system with flash sales, and justify your choice."}
+{"tier": "smart", "prompt": "Write a parser for arithmetic expressions with operator precedence and explain the grammar."}
+{"tier": "smart", "prompt": "How can retries with no jitter cause a thundering herd, and what are robust mitigation strategies?"}
+{"tier": "smart", "prompt": "Critique this argument and identify its logical fallacies: everyone uses it, so it must be secure."}
+{"tier": "smart", "prompt": "Model the expected cost of a cache miss storm when a hot key expires, and propose fixes."}
+{"tier": "smart", "prompt": "Explain how Raft elects a leader and what happens to uncommitted entries after a partition heals."}
+{"tier": "smart", "prompt": "Given a graph with negative edge weights, which shortest path algorithm works and why does Dijkstra fail?"}
+{"tier": "smart", "prompt": "Outline a threat model for a multi-tenant document storage service."}
+{"tier": "smart", "prompt": "Why might adding more database replicas fail to improve read latency for a global user base?"}
+{"tier": "smart", "prompt": "Propose a strategy to migrate 2 billion rows to a new table without downtime and verify correctness."}
+{"tier": "smart", "prompt": "Explain the CAP theorem using a concrete example of a shopping cart service during a network split."}
+{"tier": "smart", "prompt": "Our p99 latency spikes every hour on the hour. List hypotheses ranked by likelihood and how to test each."}
+{"tier": "smart", "prompt": "Design a schema for a ride-sharing app that handles surge pricing and trip history at scale."}
+{"tier": "smart", "prompt": "Prove that the halting problem is undecidable."}
+{"tier": "smart", "prompt": "Discuss the trade-offs between monorepos and polyrepos for a 200-engineer organization."}
+{"tier": "smart", "prompt": "Estimate the storage needed for one year of IoT telemetry from 1 million devices reporting every 10 seconds, showing your work."}

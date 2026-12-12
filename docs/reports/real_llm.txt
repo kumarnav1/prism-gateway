@@ -1,0 +1,42 @@
+Real LLM calls through Prism (provider: OpenRouter; team: openrouter-demo; key allowlist: real-fast, real-smart, real-auto)
+
+$ real-fast
+HTTP 200 in 2.065780s
+  x-prism-provider: openrouter/or-gpt-4.1-nano
+  x-prism-cache: miss
+  x-prism-fallback: false
+  x-prism-cost-usd: 0.0000142000
+  usage: prompt 30 completion 28 | OpenRouter-reported cost: 1.42e-05
+  answer: Companies put a gateway in front of LLM providers to control access, enforce security policies, ensure compliance, and optimize performance and monitoring.
+
+$ real-fast paraphrase (semantic cache)
+HTTP 200 in 0.014925s
+  x-prism-provider: cache
+  x-prism-cache: hit
+  x-prism-fallback: false
+  x-prism-cost-usd: 0
+  x-prism-cache-similarity: 0.9774
+  x-prism-cache-origin: openrouter/or-gpt-4.1-nano
+  usage: prompt 0 completion 0 | OpenRouter-reported cost: n/a (cache hit)
+  answer: Companies put a gateway in front of LLM providers to control access, enforce security policies, ensure compliance, and optimize performance and monitoring.
+
+$ real-auto, hard prompt
+HTTP 200 in 1.459621s
+  x-prism-provider: openrouter/or-gpt-4.1
+  x-prism-cache: miss
+  x-prism-fallback: false
+  x-prism-cost-usd: 0.0008180000
+  x-prism-route: smart
+  usage: prompt 29 completion 95 | OpenRouter-reported cost: 0.000818
+  answer: 1. **Cache Miss Penalty:** Cache misses can add an extra lookup and fallback to slower storage, increasing tail latency for rare or large entries. 2. **Cache Contention:** High request concurrency or poor sharding can ca
+
+$ real-auto, easy prompt
+HTTP 200 in 1.750687s
+  x-prism-provider: openrouter/or-gpt-4.1-nano
+  x-prism-cache: miss
+  x-prism-fallback: false
+  x-prism-cost-usd: 0.0000463000
+  x-prism-route: fast
+  usage: prompt 15 completion 112 | OpenRouter-reported cost: 4.63e-05
+  answer: To convert 72°F to Celsius, use the formula:  \[ C = \frac{5}{9} (F - 32) \]  Plugging in 72:  \[ C = \frac{5}{9} \times (72 - 32) = \frac{5}{9} \times 40 \]  \[ C = \frac{5 \times 40}{9} = \frac{200}{9} \approx 22.22^\c
+

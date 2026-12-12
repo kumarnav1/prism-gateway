@@ -1,0 +1,116 @@
+{
+  "_comment": "Prism runtime gateway config (derived from gateway_config.sample.json). ${VAR:default} placeholders are resolved from environment variables. Provider secrets are never stored here: api_key_env names the env var; default_api_key is only used for the local mock providers. A provider without a configured key is disabled automatically. To change a real model: edit upstream_model here AND its price in model_pricing.json.",
+  "providers": [
+    {
+      "name": "alpha",
+      "base_url": "${PRISM_ALPHA_URL:http://127.0.0.1:9001/v1}",
+      "chaos_url": "${PRISM_ALPHA_ADMIN_URL:http://127.0.0.1:9001/admin/config}",
+      "api_key_env": "PROVIDER_ALPHA_KEY",
+      "default_api_key": "mock-key-alpha",
+      "timeout_ms": 2000,
+      "models": [
+        {
+          "name": "alpha-small",
+          "upstream_model": "alpha-small"
+        },
+        {
+          "name": "alpha-large",
+          "upstream_model": "alpha-large"
+        }
+      ]
+    },
+    {
+      "name": "beta",
+      "base_url": "${PRISM_BETA_URL:http://127.0.0.1:9002/v1}",
+      "chaos_url": "${PRISM_BETA_ADMIN_URL:http://127.0.0.1:9002/admin/config}",
+      "api_key_env": "PROVIDER_BETA_KEY",
+      "default_api_key": "mock-key-beta",
+      "timeout_ms": 2000,
+      "models": [
+        {
+          "name": "beta-small",
+          "upstream_model": "beta-small"
+        },
+        {
+          "name": "beta-large",
+          "upstream_model": "beta-large"
+        }
+      ]
+    },
+    {
+      "name": "openrouter",
+      "base_url": "${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": "${OPENROUTER_ENABLED:true}",
+      "timeout_ms": "${OPENROUTER_TIMEOUT_MS:30000}",
+      "max_tokens_cap": "${OPENROUTER_MAX_TOKENS:512}",
+      "headers": {
+        "X-Title": "Prism Gateway"
+      },
+      "models": [
+        {
+          "name": "or-gpt-4.1-nano",
+          "upstream_model": "openai/gpt-4.1-nano"
+        },
+        {
+          "name": "or-gpt-4o-mini",
+          "upstream_model": "openai/gpt-4o-mini"
+        },
+        {
+          "name": "or-gpt-4.1",
+          "upstream_model": "openai/gpt-4.1"
+        },
+        {
+          "name": "or-gpt-4o",
+          "upstream_model": "openai/gpt-4o"
+        }
+      ]
+    }
+  ],
+  "model_aliases": {
+    "fast": {
+      "primary": "alpha-small",
+      "fallbacks": [
+        "beta-small"
+      ],
+      "escalate_to": "smart"
+    },
+    "smart": {
+      "primary": "alpha-large",
+      "fallbacks": [
+        "beta-large"
+      ]
+    },
+    "auto": {
+      "route_by_difficulty": {
+        "simple": "fast",
+        "complex": "smart"
+      }
+    },
+    "real-fast": {
+      "primary": "or-gpt-4.1-nano",
+      "fallbacks": [
+        "or-gpt-4o-mini"
+      ],
+      "escalate_to": "real-smart"
+    },
+    "real-smart": {
+      "primary": "or-gpt-4.1",
+      "fallbacks": [
+        "or-gpt-4o"
+      ]
+    },
+    "real-auto": {
+      "route_by_difficulty": {
+        "simple": "real-fast",
+        "complex": "real-smart"
+      }
+    }
+  },
+  "retry": {
+    "max_attempts": 3,
+    "initial_backoff_ms": 200,
+    "backoff_multiplier": 2
+  },
+  "request_deadline_ms": 60000
+}

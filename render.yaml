@@ -1,0 +1,26 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec). Gateway + both mock providers in one free Docker service.
+services:
+  - type: web
+    name: prism-gateway
+    runtime: docker
+    plan: free
+    region: singapore            # keep in the same region as the Neon database
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health     # liveness only; never touches the database
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL        # Neon connection string (postgresql://user:pass@host/db?sslmode=require)
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: CORS_ORIGINS        # e.g. https://<your-site>.netlify.app
+        sync: false
+      - key: DB_POOL_MAX
+        value: "5"
+      - key: OPENROUTER_API_KEY  # optional: enables real-* aliases (set in Render dashboard; never in git)
+        sync: false
+      - key: OPENROUTER_MAX_TOKENS
+        value: "512"
+      - key: PRISM_ROUTER_JUDGE  # optional LLM judge for gray-zone routing decisions
+        value: "false"

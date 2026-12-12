@@ -1,0 +1,9 @@
+latency_ms = gateway total (auth..log commit); upstream_latency_ms = time inside provider calls; overhead = difference
+research key (semantic cache OFF): samples=20
+  total     p50=3 ms  p95=6 ms
+  upstream  p50=2 ms  p95=4 ms
+  overhead  p50=1 ms  p95=4 ms  mean=1.6 ms
+search key (semantic cache ON: embedding + vector lookup + cache write): samples=20
+  total     p50=9 ms  p95=12 ms
+  upstream  p50=2 ms  p95=4 ms
+  overhead  p50=7 ms  p95=10 ms  mean=7.5 ms
