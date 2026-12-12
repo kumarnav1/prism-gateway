@@ -13,10 +13,29 @@ It ships with one web app that has two roles, modelled on OpenRouter: a **Team p
 | Smoke test | **17 passed, 0 failed** (1 soft warning, explained) |
 | Load test | **0 over-admission**, usage API reconciles **exactly** |
 | `auto` routing eval | **20/20 (100%)** vs 55% length-only baseline; **24/24** on a held-out set |
-| Automated tests | **57 passed** (unit + end-to-end with Postgres/pgvector) |
+| Automated tests | **65 passed** (unit + end-to-end with Postgres/pgvector) |
 | Real LLM calls | OpenRouter behind `real-fast` / `real-smart` / `real-auto`; Prism's metered cost **equals OpenRouter's reported cost** |
 
-Full evidence is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md); design details in [`docs/DESIGN.md`](docs/DESIGN.md); the API in [`docs/API.md`](docs/API.md).
+## Live deployment
+
+| | URL |
+|---|---|
+| **Ops console** (Team portal + Admin console) | **https://prism-gateway.netlify.app** |
+| **Gateway API** (OpenAI-compatible base URL) | **https://prism-gateway-zjf9.onrender.com/v1** |
+| Health / readiness | https://prism-gateway-zjf9.onrender.com/health · `/health/ready` |
+| Source | https://github.com/kumarnav1/prism-gateway |
+
+- **Team login:** use any seeded demo key below; the login page has buttons for them.
+- **Admin login:** the admin token is shared privately with reviewers.
+- The free Render instance may need about 1–2 minutes to wake if it has been idle.
+
+```bash
+curl https://prism-gateway-zjf9.onrender.com/v1/chat/completions -i \
+  -H "Authorization: Bearer prism-sk-search-1a2b3c" -H "Content-Type: application/json" \
+  -d '{"model":"fast","messages":[{"role":"user","content":"What is a message queue?"}]}'
+```
+
+Full evidence is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md) (including §13, verification against the live deployment); design details in [`docs/DESIGN.md`](docs/DESIGN.md); the API in [`docs/API.md`](docs/API.md).
 
 ---
 
@@ -349,20 +368,43 @@ Template: [`.env.example`](.env.example).
 ## Tests and verification
 
 ```bash
-cd backend && ./mvnw test                           # 57 tests (integration tests need Docker)
+cd backend && ./mvnw test                           # 65 tests (integration tests need Docker)
 java -jar target/prism-gateway.jar --prism.mode=eval-routing --file=../data/routing_eval.jsonl
 java -jar target/prism-gateway.jar --prism.mode=eval-routing --file=../data/routing_holdout.jsonl
 java -jar target/prism-gateway.jar --prism.mode=cache-calibration --file=../data/sample_requests.jsonl
 GATEWAY=http://localhost:8080 bash ../scripts/verify.sh   # smoke ×2, load + reconciliation, eval, latency → docs/reports/
 ```
 
-## Deployment (ready, not yet deployed)
+## Deployment (production)
 
-- `backend/Dockerfile` builds one image with the gateway and both mocks. It has been verified under Render free-tier limits (512 MB / 0.1 CPU): about 300 MB of memory, ready in about 75 s, smoke and load tests pass.
-- `render.yaml` is the Render blueprint.
-- `frontend/netlify.toml` is the Netlify config (`PRISM_API_URL` is injected at build time).
-- Neon only needs a database; migrations create the `vector` extension.
-- Step-by-step deployment instructions will be added once the local build is approved.
+| Piece | Host (free tier) | Config in repo |
+|---|---|---|
+| Gateway + both mock providers (one Docker container) | **Render** web service, Singapore | `render.yaml`, `backend/Dockerfile`, `backend/docker/` |
+| PostgreSQL 18 + pgvector | **Neon**, AWS ap-southeast-1 (Singapore) | Flyway migrations create everything |
+| Angular console | **Netlify** | `frontend/netlify.toml` |
+| Keep-alive | **UptimeRobot**, `GET /health` every 5 min (no database access, so Neon can still sleep) | — |
+
+**The same code runs locally and in production; only environment variables differ.** In production (Render sets `RENDER=true`), the gateway refuses to start unless:
+- `ADMIN_TOKEN` is a long random value (the public development default is rejected)
+- `CORS_ORIGINS` points at the hosted console
+- `DATABASE_URL` is set
+
+Neon's `postgresql://…?sslmode=require&channel_binding=require` string is converted to JDBC automatically, with channel binding enforced. The Netlify build fails if `PRISM_API_URL` is missing or not `https`.
+
+### How to deploy from scratch
+1. **Neon:** create a project in AWS Singapore and copy the **direct** (non-pooled) connection string.
+2. **Render:** New → **Blueprint** → this repo. Set:
+   - `DATABASE_URL` (the Neon direct string)
+   - `CORS_ORIGINS` (the Netlify URL; use a placeholder until step 3)
+   - optionally `OPENROUTER_API_KEY`
+
+   `ADMIN_TOKEN` is generated; copy it from Environment. `PORT` is pinned to `10000`. The first build takes about 10 min, and the service is ready about 75 s after start on the free 0.1-CPU instance.
+3. **Netlify:** import this repo with base directory `frontend` and env `PRISM_API_URL=https://<render-service>.onrender.com`. Set project visibility to **Public**.
+4. **Render:** set `CORS_ORIGINS=https://<site>.netlify.app` (it restarts automatically).
+5. **Real models (optional):** Admin console → Keys → create a team with a small budget and allowlist `real-fast`, `real-smart`, `real-auto`.
+6. **Keep-alive:** an HTTP monitor on `/health` every 5–10 minutes.
+
+**Deployment notes:** the mock providers bind to `127.0.0.1` inside the container (`backend/docker/run_mock.py` runs the provided mock unchanged). The platform therefore only sees the gateway's port, and failure injection is only reachable through the admin-protected chaos proxy.
 
 ## Repository layout
 

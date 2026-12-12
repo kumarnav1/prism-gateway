@@ -13,7 +13,8 @@ GATEWAY=http://localhost:8080 ADMIN_TOKEN=prism-admin-dev-token bash scripts/ver
 | Accounting reconciliation (load test vs usage API) | **Exact**: requests, prompt tokens, completion tokens and cost all match |
 | Routing eval (`data/routing_eval.jsonl`) | **20/20 = 100%** (length-only baseline: 11/20 = 55%) |
 | Routing held-out set (`data/routing_holdout.jsonl`, never used for tuning) | **24/24 = 100%** (baseline: 10/24 = 41.7%) |
-| Automated tests (`./mvnw test`) | **57 passed, 0 failed** (42 unit + 15 end-to-end integration) |
+| Automated tests (`./mvnw test`) | **65 passed, 0 failed** (50 unit + 15 end-to-end integration) |
+| **Live deployment** (Render + Neon + Netlify) | Smoke 17/0 ×2, load test 0 over-admission with **exact reconciliation against the live usage API**, streaming not buffered, live failover drill, real LLM call, routing eval 20/20 (§13) |
 | Real LLM calls via OpenRouter (`real-*` aliases) | Work end to end; Prism's metered cost **equals OpenRouter's reported cost** on every call (§11) |
 | Failure drill (down / slow / flaky / restore) | All behave as designed (see §5) |
 | Constrained container (512 MB RAM, 0.1 CPU, same as Render free) | Smoke passes; load test 0 over-admission, exact reconciliation; ready in about 76 s |
@@ -218,7 +219,7 @@ The production image was run with `docker run --memory=512m --cpus=0.1`, gateway
 
 ## 9. Automated tests
 
-`cd backend && ./mvnw test` gives **57 tests, 0 failures**. The integration tests need Docker, for Testcontainers.
+`cd backend && ./mvnw test` gives **65 tests, 0 failures**. The integration tests need Docker, for Testcontainers.
 
 | Suite | What it proves |
 |---|---|
@@ -228,6 +229,7 @@ The production image was run with `docker run --memory=512m --cpus=0.1`, gateway
 | `RequestValidationTest` (3) | malformed bodies → 400; multimodal text parts; stream flag |
 | `FailoverExecutorTest` (9) | 503 → immediate failover; 429 → failover; 500/502 → retries on the same provider; timeout → failover; malformed → retry; 400 → stop; all down → error with attempts; alias rewritten to the provider model upstream; `max_tokens` capped for billed providers + extra headers |
 | `DifficultyClassifierTest` (5) | traps route correctly; reasons logged; eval ≥ 85% and beats the baseline; held-out ≥ 85% |
+| `ProductionReadinessTest` (8) | Neon URL conversion (`channel_binding`, url-encoded passwords, `psql` wrapper, JDBC pass-through); the production guard refuses a default, short or missing admin token, a localhost-only or missing CORS origin, and a missing database URL, but never blocks local development |
 | `GatewayIntegrationTest` (15) | real HTTP + Postgres/pgvector + scripted upstreams: header contract and cost, streaming pass-through and usage, failover, clean 502, mid-stream failure without splicing, semantic hit + tenant isolation + near-miss, **paraphrase still hits after many earlier runs with other salts** (regression test), time-sensitive bypass, budget enforcement, distinct rejections, auto routing, **concurrent rate limit + exact reconciliation**, team-portal isolation, key create/rotate/disable/enable/duplicate |
 
 ## 10. Known limitations
@@ -265,3 +267,28 @@ After 5 or more smoke runs, paraphrase pair A began to **miss**.
 **Cause:** every run stores "How do I reset my password on the dashboard?" with a different salt. With salts stripped before embedding, those entries have identical vectors. The vector query fetched the 5 nearest entries and only then checked guard tokens, so the right entry (same salt) was crowded out by older identical-vector entries.
 
 **Fix:** guard-token equality is now part of the SQL `WHERE` clause, so the nearest-neighbour search only considers entries with matching IDs and numbers, and returns one row. A regression test simulates 8 earlier runs. After the fix the smoke test passes on 3 consecutive runs, and cache-on overhead dropped from 12.6 ms to 7.5 ms.
+
+## 13. Verification against the live deployment
+
+Gateway https://prism-gateway-zjf9.onrender.com (Render free, Singapore, 512 MB / 0.1 CPU) · database Neon PostgreSQL 18.7 + pgvector 0.8.7 (Singapore) · console https://prism-gateway.netlify.app. Run on 2026-12-13 from outside the platforms.
+
+| Check | Result |
+|---|---|
+| `/health/ready` | `{"status":"ok","db":"up","embedder":"onnx-all-minilm-l6-v2-q","providers":{"alpha":"up","beta":"up","openrouter":"configured"}}` |
+| Smoke test (`scripts/smoke_test.py`), run twice | **17 passed, 1 warning (pair B, as locally), 0 failed** on both runs |
+| Streaming through Render's proxy | Chunks arrive about 20 ms apart, then `data: [DONE]`. Not buffered. |
+| Load test (30 requests, concurrency 10, free-tier key) | **10 accepted, 20 rejected (429): zero over-admission** |
+| Reconciliation vs live `GET /admin/usage?key=free-tier&from=<burst start>` | client 10 / 120 / 263 / $0.000176 = API 10 / 120 / 263 / $0.0001758 (client rounds to 6 decimals); rejected 20, errors 0 |
+| Failover drill via the live chaos proxy | alpha down → `beta/beta-small`, `fallback: true` · alpha slow 3 s → served by beta in 2.3 s · alpha flaky 30% → 6/6 succeeded (5 served by alpha, 1 fell back to beta) · restore → back to alpha |
+| Budget | budget-demo: admitted while spend < $0.00001, then `402 budget_exceeded` (spent $0.0000159) |
+| Real model (OpenRouter) | `real-auto` with the admin-created `openrouter-demo` team → `openrouter/or-gpt-4.1-nano`, route `fast`, OpenRouter ID `gen-…`, cost $0.0000163 |
+| Routing eval (`POST /admin/route/eval` on production) | **20/20** (baseline 11/20) |
+| Security | admin API with the public default token → 401; team key on `/admin/*` → 401; mock admin endpoints not reachable from outside |
+| CORS | `Access-Control-Allow-Origin: https://prism-gateway.netlify.app`; `x-prism-*` headers exposed; preflight for POST with Authorization → 200 |
+| Console (Netlify) | public; deep links 200; production bundle points at the Render URL |
+
+**Issues found and fixed during deployment:**
+- **Render routed public traffic to mock alpha.** The provided mock listens on `0.0.0.0:9001`; Render's port scan picked it up as the "primary port". Fixed by pinning `PORT=10000` and binding the mocks to `127.0.0.1` (`backend/docker/run_mock.py`, which runs the provided mock unchanged).
+- **A `SIGSEGV` in ONNX Runtime during the first deploy.** It came from the first container being killed by Render's port-change restart while the model was loading. The restarted container loaded the model normally (12.9 s), and later deploys didn't repeat it.
+- **Netlify's default "Private" project visibility** put a login wall in front of the console; set to Public.
+- **The budget demo with the prompt "hi"** needed two requests, because a very short answer costs less than the $0.00001 budget. The demo uses "What is a message queue?", which exhausts it in one request.

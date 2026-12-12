@@ -17,3 +17,5 @@ frontend/.angular/
 .DS_Store
 __pycache__/
 .local-logs/
+.neon
+node_modules/

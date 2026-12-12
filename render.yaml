@@ -10,6 +10,8 @@ services:
     healthCheckPath: /health     # liveness only; never touches the database
     autoDeploy: true
     envVars:
+      - key: PORT                # pin the public port so the platform never picks another listening port
+        value: "10000"
       - key: DATABASE_URL        # Neon connection string (postgresql://user:pass@host/db?sslmode=require)
         sync: false
       - key: ADMIN_TOKEN

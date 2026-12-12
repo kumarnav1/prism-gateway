@@ -22,6 +22,7 @@ COPY --from=build /exemplar-vectors.json /app/exemplar-vectors.json
 COPY mock/ /app/mock/
 COPY data/ /app/data/
 COPY backend/docker/entrypoint.sh /app/entrypoint.sh
+COPY backend/docker/run_mock.py /app/docker/run_mock.py
 RUN chmod +x /app/entrypoint.sh && chown -R prism /app
 USER prism
 

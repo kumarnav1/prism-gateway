@@ -34,6 +34,14 @@ python3 "$ROOT/mock/mock_provider.py" --port "$BETA_PORT" --name beta >"$LOGS/be
 
 echo "4/5 Gateway :8080 (loads .env if present, e.g. OPENROUTER_API_KEY)…"
 if [ -f "$ROOT/.env" ]; then set -a; . "$ROOT/.env"; set +a; fi
+# `neon init` / `neon env pull` write the cloud database URL into .env as DATABASE_URL. Local runs must keep
+# using the local Docker Postgres, so ignore it unless explicitly asked: USE_NEON=1 bash scripts/start-local.sh
+if [ "${USE_NEON:-0}" = "1" ]; then
+  export DATABASE_URL="${DATABASE_URL_UNPOOLED:-$DATABASE_URL}"   # direct (non-pooled) endpoint for HikariCP
+  echo "    using the Neon database (USE_NEON=1)"
+else
+  unset DATABASE_URL DATABASE_URL_UNPOOLED
+fi
 export PRISM_ALPHA_URL="http://127.0.0.1:$ALPHA_PORT/v1" PRISM_ALPHA_ADMIN_URL="http://127.0.0.1:$ALPHA_PORT/admin/config"
 export PRISM_BETA_URL="http://127.0.0.1:$BETA_PORT/v1"  PRISM_BETA_ADMIN_URL="http://127.0.0.1:$BETA_PORT/admin/config"
 (cd "$ROOT/backend" && exec java -jar target/prism-gateway.jar) >"$LOGS/gateway.log" 2>&1 & PIDS+=($!)
