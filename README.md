@@ -1,5 +1,7 @@
 # Prism — LLM Gateway & Semantic Cache
 
+> **Reviewers:** start with [`docs/SUBMISSION.md`](docs/SUBMISSION.md) for live links, a 2-minute test guide and the verification summary.
+
 Prism is an **OpenAI-compatible LLM gateway**: one endpoint, `POST /v1/chat/completions`, in front of several model providers. On every request it makes two AI decisions in the hot path:
 - **How hard is this prompt?** `model: "auto"` routes simple prompts to a cheap tier and hard ones to a strong tier.
 - **Have we answered this before?** A per-team semantic cache matches meaning, not exact strings.
